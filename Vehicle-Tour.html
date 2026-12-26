@@ -73,6 +73,12 @@ body{margin:0;background:radial-gradient(ellipse at 80% 0,#1e3536 0,transparent 
 @media(max-width:430px){.top-status{grid-template-columns:1fr}.view-tab{flex:1;padding:7px 8px;font-size:11px}.tour-image{aspect-ratio:1.1}.equipment-list{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style>
+.top-status{display:none}
+#tourImage[src*="vehicle-front-cabin-trimmed"]{aspect-ratio:1.487}
+#tourImage[src*="vehicle-rear-cabin-trimmed"]{aspect-ratio:1.331}
+</style>
 </head>
 <body>
 <main class="shell">
@@ -115,24 +121,24 @@ const views={
   ['Amber lights','High-visibility warning lights for roadside operations',84,33],
   ['Front amber lights','Additional visibility at the front of the vehicle',7,71]
  ]},
- cabin:{label:'FRONT CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-front-cabin.png',alt:'Annotated front cabin view showing the storm-chasing radios and controls',items:[
-  ['Midland radios','Mounted radios keep essential field communications within reach',25,12],
-  ['Weather data monitor','Displays weather information for decisions on the road',24,42],
-  ['Compass','The vehicle display and navigation help orient the chase',49,42],
-  ['Ham radio','Amateur radio equipment for additional communications',65,40],
-  ['CB radio','CB communications for the team and nearby chasers',56,47],
-  ['Control panel and switchboard','Central controls operate the vehicle’s auxiliary equipment',22,62],
-  ['Battery inverter','Converts battery power for compatible field equipment',70,64],
+ cabin:{label:'FRONT CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-front-cabin-trimmed.png',alt:'Annotated front cabin view showing the storm-chasing radios and controls',items:[
+  ['Midland radios','Mounted radios keep essential field communications within reach',22.3,12],
+  ['Weather data monitor','Displays weather information for decisions on the road',21.3,42],
+  ['Compass','The vehicle display and navigation help orient the chase',48.1,42],
+  ['Ham radio','Amateur radio equipment for additional communications',65.3,40],
+  ['CB radio','CB communications for the team and nearby chasers',55.6,47],
+  ['Control panel and switchboard','Central controls operate the vehicle’s auxiliary equipment',19.1,62],
+  ['Battery inverter','Converts battery power for compatible field equipment',70.6,64],
   ['Voltage reader','Monitors the electrical system voltage',62,72]
  ]},
- rear:{label:'REAR CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-rear-cabin.png',alt:'Annotated rear cabin view showing safety equipment and storage',items:[
-  ['Interior lighting','Interior lighting improves visibility when working after dark',53,19],
-  ['Headset','Headset for clear hands-free communication',16,49],
-  ['Data Booster','Signal booster supports data connectivity in the field',13,56],
-  ['First Aid Kit','First-aid supplies are stored within reach',25,62],
-  ['Computer mount','A secured mount holds a computer for field operations',34,72],
-  ['Camera gear','Camera equipment is organized for documenting the chase',27,82],
-  ['Reflective gear','High-visibility reflective clothing for roadside safety',70,65]
+ rear:{label:'REAR CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-rear-cabin-trimmed.png',alt:'Annotated rear cabin view showing safety equipment and storage',items:[
+  ['Interior lighting','Interior lighting improves visibility when working after dark',52.5,18],
+  ['Headset','Headset for clear hands-free communication',11.8,48.8],
+  ['Data Booster','Signal booster supports data connectivity in the field',8.5,56],
+  ['First Aid Kit','First-aid supplies are stored within reach',21.7,62.2],
+  ['Computer mount','A secured mount holds a computer for field operations',31.6,72.5],
+  ['Camera gear','Camera equipment is organized for documenting the chase',23.9,82.7],
+  ['Reflective gear','High-visibility reflective clothing for roadside safety',71.2,65.3]
  ]}
 };
 let currentView='exterior',currentItem=0;
@@ -197,5 +203,6 @@ async function refreshBanner(){
 }
 tickClock();refreshBanner();setInterval(tickClock,1000);setInterval(refreshBanner,600000);setInterval(()=>{if(bannerAlerts.length>1){bannerAlertIndex=(bannerAlertIndex+1)%bannerAlerts.length;renderAlert()}},7000);
 </script>
+
 </body>
 </html>
