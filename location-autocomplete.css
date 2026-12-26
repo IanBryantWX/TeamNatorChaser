@@ -1,0 +1,12 @@
+.location-autocomplete{position:relative;z-index:10;width:100%;max-width:350px;min-width:0}
+.location-autocomplete:focus-within{z-index:20}
+.location-autocomplete input{width:100%;box-sizing:border-box}
+.location-suggestions{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:3200;padding:6px;border:1px solid var(--line);border-radius:10px;background:rgba(10,17,23,.98);box-shadow:0 14px 34px #0009;backdrop-filter:blur(12px)}
+.location-suggestions[hidden]{display:none}
+.location-suggestions-status{padding:7px 9px;color:var(--muted);font-size:10px}
+.location-suggestions-options{max-height:260px;overflow-y:auto}
+.search .location-suggestion{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:0;gap:3px;padding:9px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.search .location-suggestion:hover,.search .location-suggestion[aria-selected=true]{border-color:rgba(166,234,86,.2);background:rgba(166,234,86,.12);color:var(--text)}
+.search .location-suggestion:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.location-suggestion-name{font-size:12px;font-weight:800}
+.location-suggestion-detail{color:var(--muted);font-size:10px}

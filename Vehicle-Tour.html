@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1117">
+<meta name="description" content="Take an interactive tour of the Team Nator Chaser storm-chasing vehicle and its field equipment.">
+<title>Vehicle Tour · Team Nator Chaser</title>
+<link rel="icon" href="teamnator-logo.jpg" type="image/jpeg">
+<style>
+:root{--bg:#0b1117;--panel:#121b23;--panel2:#17232d;--line:#263540;--muted:#92a3ad;--text:#edf4f4;--pink:#e84cb2;--lime:#c4f15b;--cyan:#73d8df}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#1e3536 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.shell{max-width:1280px;margin:auto;padding:22px 28px 38px}
+.top{position:sticky;top:0;z-index:2200;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -28px;padding:12px 28px 10px;border-bottom:1px solid var(--line);background:rgba(11,17,23,.97);backdrop-filter:blur(12px)}
+.banner-lights{position:absolute;left:28px;right:28px;top:0;height:8px;display:flex;justify-content:space-between;pointer-events:none}
+.banner-lights i{width:7px;height:7px;border-radius:50%;background:#72e9ff;box-shadow:0 0 8px 3px #63dfff88;animation:twinkle 2.4s ease-in-out infinite alternate}
+.banner-lights i:nth-child(3n){background:#ef55c4;box-shadow:0 0 8px 3px #e84cb288;animation-delay:-.9s}
+.banner-lights i:nth-child(3n + 1){background:#e5d750;box-shadow:0 0 8px 3px #e5d75088;animation-delay:-1.6s}
+@keyframes twinkle{from{opacity:.45;transform:scale(.72)}to{opacity:1;transform:scale(1.1)}}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#101820;display:grid;place-items:center;border:1px solid #3b4350;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brandname{font-size:17px;font-weight:850;letter-spacing:.03em}.brandname span{color:var(--pink)}
+.subbrand{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.15em}
+.local-clock{display:flex;align-items:center;gap:9px;margin-top:7px;flex-wrap:wrap}
+.clock-label{color:var(--pink);font-size:10px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.clock{padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:#091118;color:var(--text);font:600 12px ui-monospace,SFMono-Regular,Consolas,monospace}
+.topright{display:flex;align-items:center;gap:8px;width:min(610px,55%);min-width:0}
+.page-menu{position:relative;flex:0 0 auto;color:var(--text)}
+.page-menu summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(7,13,18,.86);cursor:pointer;white-space:nowrap}
+.page-menu summary::-webkit-details-marker{display:none}.page-menu summary:hover,.page-menu[open] summary{border-color:var(--pink)}
+.page-menu-kicker{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.1em}.page-menu summary strong{font-size:11px}.page-menu-caret{color:var(--lime);font-size:14px}
+.page-menu-panel{position:absolute;z-index:3100;top:calc(100% + 7px);left:0;min-width:205px;padding:6px;border:1px solid var(--line);border-radius:10px;background:rgba(10,17,23,.98);box-shadow:0 14px 34px #0009;backdrop-filter:blur(12px)}
+.page-menu-panel a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 10px;border-radius:7px;color:var(--text);font-size:11px;text-decoration:none;white-space:nowrap}
+.page-menu-panel a:hover,.page-menu-panel a[aria-current=page]{background:#e84cb218;color:var(--pink)}.page-menu-panel small{color:var(--muted);font-size:9px}
+.top-status{display:grid;grid-template-columns:minmax(135px,.9fr) minmax(170px,1.2fr);gap:8px;flex:1;min-width:0}
+.top-mini{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(7,13,18,.84);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.top-mini-label{color:var(--pink);font-size:8px;font-weight:850;letter-spacing:.1em}.top-mini strong{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-mini-detail{color:var(--muted);font-size:9px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-mini-meter{height:3px;margin-top:3px;overflow:hidden;border-radius:4px;background:#34444d}.top-mini-meter i{display:block;width:4%;height:100%;background:linear-gradient(90deg,var(--lime),var(--pink));transition:width .5s ease}
+.top-alert-head{display:flex;justify-content:space-between;align-items:center;gap:5px}.top-alert-head small{font-size:8px;color:var(--muted);white-space:nowrap}
+.top-outlook.risk-low{border-color:#a6ea5688;background:rgba(77,132,57,.2)}.top-outlook.risk-watch{border-color:#ffd34eaa;background:rgba(155,116,20,.22)}
+.top-outlook.risk-high,.top-alert.tone-warning{border-color:#ff5664cc;background:rgba(136,37,47,.28)}.top-alert.tone-watch{border-color:#ffab54cc;background:rgba(136,69,20,.27)}
+.top-alert.tone-advisory{border-color:#ffdc67cc;background:rgba(139,110,21,.24)}.top-alert.tone-clear{border-color:#a6ea5666}
+.intro{padding:26px 0 18px}.eyebrow{color:var(--pink);font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.intro h1{margin:5px 0;font-size:clamp(29px,4.6vw,48px);line-height:1.05;letter-spacing:-.04em}
+.intro p{margin:8px 0 0;color:var(--muted);font-size:16px;max-width:720px}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.tour-main,.tour-info{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(25,38,48,.96),rgba(17,26,34,.96));box-shadow:0 16px 44px #0003}
+.tour-main{padding:14px}
+.view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.view-tab{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:#091118;color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.view-tab:hover{border-color:var(--pink)}.view-tab[aria-selected=true]{border-color:var(--pink);background:#e84cb218;color:var(--pink)}
+.image-frame{position:relative;overflow:hidden;border:1px solid #7943d7;border-radius:10px;background:#050608;box-shadow:0 0 0 1px #7943d755,0 0 28px #7d37e41c}
+.tour-image{display:block;width:100%;height:auto;aspect-ratio:1.48;object-fit:contain}
+.hotspot{position:absolute;left:var(--x);top:var(--y);width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(232,76,178,.84);color:#fff;font:800 11px/1 inherit;box-shadow:0 0 0 4px #e84cb244,0 0 18px #e84cb2;cursor:pointer;transition:transform .16s ease,background .16s ease}
+.hotspot:hover,.hotspot[aria-pressed=true]{transform:translate(-50%,-50%) scale(1.2);background:var(--lime);color:#111923;box-shadow:0 0 0 5px #c4f15b44,0 0 20px #c4f15b}
+.hotspot:focus-visible,.view-tab:focus-visible,.equipment-button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.tour-hint{margin:9px 2px 0;color:var(--muted);font-size:11px}
+.tour-info{position:sticky;top:132px;padding:18px}
+.info-kicker{color:var(--lime);font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.tour-info h2{margin:7px 0 8px;font-size:23px;line-height:1.15}
+.tour-info p{margin:0;color:#d6e1e4;font-size:13px}
+.equipment-heading{margin:20px 0 8px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.equipment-list{display:grid;gap:6px;max-height:360px;overflow:auto;padding-right:3px}
+.equipment-button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:1px solid transparent;border-radius:8px;background:#09111899;color:var(--text);text-align:left;font:inherit;font-size:11px;cursor:pointer}
+.equipment-button:hover,.equipment-button[aria-current=true]{border-color:#e84cb277;background:#e84cb214}
+.equipment-number{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid #e84cb288;border-radius:50%;color:var(--pink);font-size:10px;font-weight:850}
+.footer{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+@media(max-width:900px){.top{flex-wrap:wrap}.topright{width:100%}.tour{grid-template-columns:minmax(0,1fr) 260px}.tour-info{top:170px}}
+@media(max-width:640px){.shell{padding:18px 16px 30px}.top{margin:0 -16px;padding:12px 16px 10px}.topright{display:grid;grid-template-columns:1fr}.top-status{grid-template-columns:1fr 1fr}.page-menu{width:max-content}.tour{grid-template-columns:1fr}.tour-main{padding:9px}.tour-info{position:static;padding:15px}.tour-image{aspect-ratio:1.25}.hotspot{width:26px;height:26px}.equipment-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:250px}.footer{flex-direction:column}.clock{font-size:11px}}
+@media(max-width:430px){.top-status{grid-template-columns:1fr}.view-tab{flex:1;padding:7px 8px;font-size:11px}.tour-image{aspect-ratio:1.1}.equipment-list{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<div class="banner-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="brand"><div class="logo"><img src="teamnator-logo.jpg" alt="Teamnator Chaser tornado logo"></div><div><div class="brandname">TEAM NATOR <span>CHASER</span></div><div class="subbrand">Storm desk · field conditions</div><div class="local-clock"><span class="clock-label" id="clockLabel">LOCATION LOCAL TIME</span><time class="clock" id="clock">Loading…</time></div></div></div>
+<div class="topright">
+<details class="page-menu"><summary aria-label="Page menu; Vehicle Tour is current"><span class="page-menu-kicker">PAGE</span><strong>Vehicle Tour</strong><span class="page-menu-caret" aria-hidden="true">⌄</span></summary><nav class="page-menu-panel" aria-label="Site navigation"><a href="Teamnator-Chaser-state-borders.html"><strong>Home</strong><small>Weather and forecast</small></a><a href="Radar-Operations.html"><strong>Radar Operations</strong><small>Detailed radar workspace</small></a><a href="Meet-the-Stormchaser.html"><strong>Meet the Stormchaser</strong><small>About Ian Bryant</small></a><a href="Vehicle-Tour.html" aria-current="page"><strong>Vehicle Tour</strong><small>Explore the chase vehicle</small></a></nav></details>
+<div class="top-status"><section class="top-mini top-outlook risk-low" id="topOutlookBox"><span class="top-mini-label">STORM OUTLOOK</span><strong id="topRiskLabel">Checking forecast…</strong><span class="top-mini-detail" id="topRiskMeta">Checking today’s conditions</span><div class="top-mini-meter"><i id="topRiskMeter"></i></div></section><section class="top-mini top-alert tone-clear" id="topAlertBox"><div class="top-alert-head"><span class="top-mini-label">LOCAL NWS ALERT</span><small id="topAlertCycle">CHECKING</small></div><strong id="alerttitle">Checking alerts…</strong><span class="top-mini-detail" id="alerttext">Loading local advisories</span></section></div>
+</div>
+</header>
+<section class="intro"><div class="eyebrow">Inside the storm chase</div><h1>Meet the Team Nator Chaser vehicle.</h1><p>Explore the gear, radios, and field-ready setup that help bring the forecast to the road. Select a view, then tap any glowing marker or equipment name to learn more.</p></section>
+<section class="tour" aria-label="Interactive vehicle tour">
+<div class="tour-main">
+<div class="view-tabs" role="tablist" aria-label="Vehicle views">
+<button class="view-tab" id="tab-exterior" type="button" role="tab" aria-selected="true" aria-controls="tourImage">Exterior</button>
+<button class="view-tab" id="tab-cabin" type="button" role="tab" aria-selected="false" aria-controls="tourImage" tabindex="-1">Front cabin</button>
+<button class="view-tab" id="tab-rear" type="button" role="tab" aria-selected="false" aria-controls="tourImage" tabindex="-1">Rear cabin</button>
+</div>
+<div class="image-frame" id="imageFrame"><img class="tour-image" id="tourImage" src="vehicle-tour-assets/vehicle-exterior.png" alt="Annotated exterior view of the Team Nator Chaser Jeep Compass" role="tabpanel" aria-labelledby="tab-exterior"></div>
+<p class="tour-hint">Select a numbered marker on the image or a piece of equipment in the list.</p>
+</div>
+<aside class="tour-info" aria-live="polite" aria-atomic="true">
+<div class="info-kicker" id="viewLabel">EXTERIOR EQUIPMENT</div><h2 id="equipmentTitle">Inspeed anemometer</h2><p id="equipmentDescription">The roof-mounted anemometer measures wind speed while the team is out in the field.</p>
+<div class="equipment-heading">Explore this view</div><div class="equipment-list" id="equipmentList"></div>
+</aside>
+</section>
+<footer class="footer"><span>Team Nator Chaser · Storm desk · field conditions</span><span>Stay weather savvy.</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const views={
+ exterior:{label:'EXTERIOR EQUIPMENT',image:'vehicle-tour-assets/vehicle-exterior.png',alt:'Annotated exterior view of the Team Nator Chaser Jeep Compass',items:[
+  ['InSpeed anemometer','Measures wind speed from the roof while the team is in the field',21,25],
+  ['Sanalogic weather station','Provides local weather observations from the vehicle',57,15],
+  ['CB radio antenna','Roof-mounted antenna for CB radio communications',72,14],
+  ['WeBoost DataBooster','Boosts cellular signal to help keep data connected',84,12],
+  ['Spotlight','Illuminates the surroundings when working after dark',85,21],
+  ['External cameras','Cameras provide additional views around the vehicle',75,27],
+  ['Amber lights','High-visibility warning lights for roadside operations',84,33],
+  ['Front amber lights','Additional visibility at the front of the vehicle',7,71]
+ ]},
+ cabin:{label:'FRONT CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-front-cabin.png',alt:'Annotated front cabin view showing the storm-chasing radios and controls',items:[
+  ['Midland radios','Mounted radios keep essential field communications within reach',25,12],
+  ['Weather data monitor','Displays weather information for decisions on the road',24,42],
+  ['Compass','The vehicle display and navigation help orient the chase',49,42],
+  ['Ham radio','Amateur radio equipment for additional communications',65,40],
+  ['CB radio','CB communications for the team and nearby chasers',56,47],
+  ['Control panel and switchboard','Central controls operate the vehicle’s auxiliary equipment',22,62],
+  ['Battery inverter','Converts battery power for compatible field equipment',70,64],
+  ['Voltage reader','Monitors the electrical system voltage',62,72]
+ ]},
+ rear:{label:'REAR CABIN EQUIPMENT',image:'vehicle-tour-assets/vehicle-rear-cabin.png',alt:'Annotated rear cabin view showing safety equipment and storage',items:[
+  ['Interior lighting','Interior lighting improves visibility when working after dark',53,19],
+  ['Headset','Headset for clear hands-free communication',16,49],
+  ['Data Booster','Signal booster supports data connectivity in the field',13,56],
+  ['First Aid Kit','First-aid supplies are stored within reach',25,62],
+  ['Computer mount','A secured mount holds a computer for field operations',34,72],
+  ['Camera gear','Camera equipment is organized for documenting the chase',27,82],
+  ['Reflective gear','High-visibility reflective clothing for roadside safety',70,65]
+ ]}
+};
+let currentView='exterior',currentItem=0;
+function selectItem(index){
+ const view=views[currentView],item=view.items[index];
+ if(!item)return;
+ currentItem=index;$('equipmentTitle').textContent=item[0];$('equipmentDescription').textContent=item[1];
+ document.querySelectorAll('.hotspot').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+ document.querySelectorAll('.equipment-button').forEach((button,i)=>button.setAttribute('aria-current',String(i===index)));
+}
+function selectView(name,focusTab){
+ const view=views[name];if(!view)return;currentView=name;currentItem=0;
+ document.querySelectorAll('.view-tab').forEach(button=>{const selected=button.id==='tab-'+name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;if(selected&&focusTab)button.focus()});
+ $('viewLabel').textContent=view.label;
+ $('tourImage').src=view.image;$('tourImage').alt=view.alt;$('tourImage').setAttribute('aria-labelledby','tab-'+name);
+ const list=$('equipmentList');list.replaceChildren();
+ const frame=$('imageFrame');frame.querySelectorAll('.hotspot').forEach(button=>button.remove());
+ view.items.forEach((item,index)=>{
+  const marker=document.createElement('button');marker.type='button';marker.className='hotspot';marker.style.setProperty('--x',item[2]+'%');marker.style.setProperty('--y',item[3]+'%');marker.textContent=String(index+1);marker.setAttribute('aria-label','Show '+item[0]);marker.setAttribute('aria-pressed','false');marker.addEventListener('click',()=>selectItem(index));frame.append(marker);
+  const entry=document.createElement('button');entry.type='button';entry.className='equipment-button';entry.setAttribute('aria-current','false');
+  const number=document.createElement('span');number.className='equipment-number';number.textContent=String(index+1);
+  const label=document.createElement('span');label.textContent=item[0];entry.append(number,label);entry.addEventListener('click',()=>selectItem(index));list.append(entry);
+ });
+ selectItem(0);
+}
+document.querySelectorAll('.view-tab').forEach((button,index)=>{
+ button.addEventListener('click',()=>selectView(button.id.replace('tab-',''),false));
+ button.addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;event.preventDefault();const next=(index+(event.key==='ArrowRight'?1:2))%3;selectView(['exterior','cabin','rear'][next],true)});
+});
+selectView(currentView,false);
+document.querySelector('.page-menu').addEventListener('click',event=>{if(event.target.closest('a'))document.querySelector('.page-menu').open=false});
+
+let clockZone='UTC',bannerAlerts=[],bannerAlertIndex=0;
+try{const saved=JSON.parse(localStorage.getItem('teamnator-last-location')||'null');if(saved&&saved.timezone)clockZone=saved.timezone}catch{}
+function tickClock(){try{$('clock').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short',timeZone:clockZone}).format(new Date())}catch{$('clock').textContent=new Date().toLocaleString()}}
+function alertTone(event){const text=String(event||'').toLowerCase();return text.includes('warning')||text.includes('emergency')?'tone-warning':text.includes('watch')?'tone-watch':text.includes('advisory')||text.includes('statement')?'tone-advisory':'tone-watch'}
+function renderAlert(){
+ const box=$('topAlertBox');box.classList.remove('tone-clear','tone-watch','tone-advisory','tone-warning');
+ if(!bannerAlerts.length){box.classList.add('tone-clear');$('topAlertCycle').textContent='ALL CLEAR';$('alerttitle').textContent='No active NWS alerts';$('alerttext').textContent='No current alerts for this location.';return}
+ const item=bannerAlerts[bannerAlertIndex%bannerAlerts.length];box.classList.add(alertTone(item.event));$('topAlertCycle').textContent=bannerAlerts.length>1?'ALERT '+(bannerAlertIndex+1)+' OF '+bannerAlerts.length:'1 ACTIVE';$('alerttitle').textContent=item.event;$('alerttext').textContent=item.area;
+}
+async function refreshBanner(){
+ let place={name:'Oklahoma City',latitude:35.4676,longitude:-97.5164,timezone:'America/Chicago'};
+ try{
+  const saved=JSON.parse(localStorage.getItem('teamnator-last-location')||'null');
+  if(saved&&Number.isFinite(Number(saved.latitude))&&Number.isFinite(Number(saved.longitude)))place=saved;
+  else{const query=localStorage.getItem('teamnator-last-place')||'Oklahoma City';const response=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query)+'&count=1&language=en&format=json');if(!response.ok)throw Error('Location lookup unavailable');const data=await response.json();if(data.results&&data.results[0])place=data.results[0]}
+ }catch(error){console.error('Unable to load saved storm-desk location:',error)}
+ clockZone=place.timezone||clockZone;$('clockLabel').textContent='LOCAL TIME · '+[place.name,place.admin1].filter(Boolean).join(', ').toUpperCase();tickClock();
+ try{
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code,wind_gusts_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1');
+  if(!response.ok)throw Error('Forecast unavailable');
+  const data=await response.json(),current=data.current,index=(data.hourly.time||[]).findIndex(time=>time>=String(current.time).slice(0,13)),rain=data.hourly.precipitation_probability?.[Math.max(0,index)]??0,code=current.weather_code||0;
+  const score=Math.min(99,Math.round(rain*.48+(current.wind_gusts_10m>35?25:0)+(code>=95?38:code>=80?18:code>=61?10:0))),level=score>60?'risk-high':score>30?'risk-watch':'risk-low',box=$('topOutlookBox');
+  box.classList.remove('risk-low','risk-watch','risk-high');box.classList.add(level);$('topRiskLabel').textContent=score>60?'Higher storm potential':score>30?'Storms possible':'Low storm chance';$('topRiskMeta').textContent=rain+'% rain chance · '+(code>=95?'Thunderstorms':code>=71?'Snow possible':code>=61?'Rain':code>=3?'Cloudy':'Clear sky')+' · gusts '+Math.round(current.wind_gusts_10m||0)+' mph';$('topRiskMeter').style.width=Math.max(4,score)+'%';
+ }catch(error){console.error('Unable to refresh the storm outlook:',error);$('topRiskLabel').textContent='Outlook unavailable';$('topRiskMeta').textContent='Weather feed will retry'}
+ try{
+  const response=await fetch('https://api.weather.gov/alerts/active?point='+place.latitude+','+place.longitude,{headers:{Accept:'application/geo+json'}});
+  if(!response.ok)throw Error('Alert feed unavailable');
+  const data=await response.json();bannerAlerts=(data.features||[]).map(feature=>{const properties=feature.properties||{};return{event:properties.event||'Weather alert',area:String(properties.areaDesc||'').split(';').slice(0,2).join(' · ')}});bannerAlertIndex=0;renderAlert();
+ }catch(error){console.error('Unable to refresh local NWS alerts:',error);$('topAlertCycle').textContent='FEED OFFLINE';$('alerttitle').textContent='Alert feed unavailable';$('alerttext').textContent='Unable to reach the NWS right now.'}
+}
+tickClock();refreshBanner();setInterval(tickClock,1000);setInterval(refreshBanner,600000);setInterval(()=>{if(bannerAlerts.length>1){bannerAlertIndex=(bannerAlertIndex+1)%bannerAlerts.length;renderAlert()}},7000);
+</script>
+</body>
+</html>

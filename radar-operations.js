@@ -1,6 +1,10 @@
 /* Additional live layers for Radar Operations. */
 const IEM = 'https://mesonet.agron.iastate.edu';
 let stationRadarLayer = null;
+let pendingStationRadarLayer = null;
+let stationFadeSerial = 0;
+let stationFrames = [];
+let stationFramesRequestId = 0;
 let goesLayer = null;
 let countyOutlineLayer = null;
 let activeAlerts = [];
@@ -22,9 +26,141 @@ function radarEscape(value) {
   })[ch]);
 }
 
-function setRadarSource() {
+function playbackFrameCount() {
+  return $('radarMode').value === 'station' ? stationFrames.length : frames.length;
+}
+
+function stationFrameUrl(site, product, frame) {
+  return IEM + '/cache/tile.py/1.0.0/ridge::' + site + '-' + product + '-' + frame.token + '/{z}/{x}/{y}.png';
+}
+
+function setStationFrame(index, afterFrame) {
+  if (!stationFrames.length || !map) return;
+  frameIndex = ((index % stationFrames.length) + stationFrames.length) % stationFrames.length;
+  const frame = stationFrames[frameIndex];
+  const site = $('station').value;
+  const product = $('product').value;
+  const serial = ++stationFadeSerial;
+  if (pendingStationRadarLayer && map.hasLayer(pendingStationRadarLayer)) {
+    map.removeLayer(pendingStationRadarLayer);
+  }
+  pendingStationRadarLayer = null;
+  let loadedTileCount = 0;
+  const nextLayer = L.tileLayer(stationFrameUrl(site, product, frame), {
+    maxNativeZoom: 10, maxZoom: 18, updateWhenIdle: true, keepBuffer: 1,
+    opacity: 0, className: 'radar-layer',
+    attribution: 'NEXRAD via Iowa Environmental Mesonet'
+  });
+  pendingStationRadarLayer = nextLayer;
+  nextLayer.on('tileload', () => { loadedTileCount++; });
+  nextLayer.once('load', () => {
+    if (serial !== stationFadeSerial || pendingStationRadarLayer !== nextLayer) {
+      if (map.hasLayer(nextLayer)) map.removeLayer(nextLayer);
+      return;
+    }
+    pendingStationRadarLayer = null;
+    if (!loadedTileCount) {
+      map.removeLayer(nextLayer);
+      $('mapStatus').textContent = site + ' NEXRAD scan tiles unavailable; keeping previous frame';
+      return;
+    }
+    const previousLayer = stationRadarLayer;
+    stationRadarLayer = nextLayer;
+    requestAnimationFrame(() => {
+      nextLayer.setOpacity(Number($('opacity').value) / 100);
+      if (previousLayer && previousLayer !== nextLayer) previousLayer.setOpacity(0);
+    });
+    if (previousLayer && previousLayer !== nextLayer) {
+      setTimeout(() => {
+        if (map.hasLayer(previousLayer)) map.removeLayer(previousLayer);
+      }, 500);
+    }
+  });
+  nextLayer.addTo(map);
+  $('timeline').max = stationFrames.length - 1;
+  $('timeline').value = frameIndex;
+  $('oldest').textContent = stamp(stationFrames[0].time);
+  $('newest').textContent = stamp(stationFrames.at(-1).time);
+  $('radarTime').textContent = site + ' · ' + product + ' · ' + stamp(frame.time);
+  $('mapStatus').textContent = site + ' NEXRAD · ' + product + ' · ' + stamp(frame.time);
+  if (afterFrame) setTimeout(afterFrame, 500);
+}
+
+async function refreshStationFrames(site, product, preserveSelection = false) {
+  const requestId = ++stationFramesRequestId;
+  const currentFrame = stationFrames[frameIndex];
+  const currentToken = preserveSelection && currentFrame ? currentFrame.token : null;
+  const wasAtLatest = !stationFrames.length || frameIndex >= stationFrames.length - 1;
+  const end = new Date();
+  const start = new Date(end.getTime() - 2 * 60 * 60 * 1000);
+  const formatMinute = date => date.toISOString().slice(0, 16) + 'Z';
+  const url = new URL(IEM + '/json/radar.py');
+  url.searchParams.set('operation', 'list');
+  url.searchParams.set('radar', site);
+  url.searchParams.set('product', product);
+  url.searchParams.set('start', formatMinute(start));
+  url.searchParams.set('end', formatMinute(end));
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Station archive returned ' + response.status);
+    const data = await response.json();
+    if (requestId !== stationFramesRequestId || $('radarMode').value !== 'station' ||
+        $('station').value !== site || $('product').value !== product) return;
+
+    const scans = (data.scans || []).map(scan => {
+      const timestamp = Date.parse(scan.ts);
+      const token = String(scan.ts || '').replace(/\D/g, '').slice(0, 12);
+      return { token, time: Math.floor(timestamp / 1000) };
+    }).filter(frame => frame.token.length === 12 && Number.isFinite(frame.time));
+
+    if (!scans.length) {
+      if (!stationFrames.length) {
+        $('timeline').max = 0;
+        $('timeline').value = 0;
+        $('timeline').disabled = true;
+        for (const id of ['play', 'prev', 'next']) $(id).disabled = true;
+        $('radarTime').textContent = site + ' · ' + product + ' · station history unavailable';
+        $('mapStatus').textContent = 'No recent archived scans; the latest live scan remains available';
+      }
+      return;
+    }
+
+    let selectedIndex = currentToken ? scans.findIndex(frame => frame.token === currentToken) : -1;
+    if (selectedIndex < 0) selectedIndex = wasAtLatest ? scans.length - 1 : Math.min(frameIndex, scans.length - 1);
+    stationFrames = scans;
+    frameIndex = selectedIndex;
+    const playable = stationFrames.length > 1;
+    $('timeline').disabled = !playable;
+    $('play').disabled = !playable;
+    $('prev').disabled = !playable;
+    $('next').disabled = !playable;
+    setStationFrame(frameIndex);
+  } catch (error) {
+    if (requestId !== stationFramesRequestId || $('radarMode').value !== 'station' ||
+        $('station').value !== site || $('product').value !== product) return;
+    if (!stationFrames.length) {
+      $('timeline').disabled = true;
+      for (const id of ['play', 'prev', 'next']) $(id).disabled = true;
+      $('radarTime').textContent = site + ' · ' + product + ' · station history unavailable';
+      $('mapStatus').textContent = 'Station history unavailable; the latest live scan remains available';
+    } else {
+      $('mapStatus').textContent = 'Station history refresh failed; loaded scans remain available';
+    }
+    console.warn('Station radar history unavailable', error);
+  }
+}
+
+function setRadarSource(preserveView = false) {
   if (!map) return;
   stop();
+  stationFadeSerial++;
+  if (pendingStationRadarLayer && map.hasLayer(pendingStationRadarLayer)) {
+    map.removeLayer(pendingStationRadarLayer);
+  }
+  pendingStationRadarLayer = null;
+  stationFramesRequestId++;
+  stationFrames = [];
   const singleStation = $('radarMode').value === 'station';
   $('station').disabled = !singleStation;
   $('product').disabled = !singleStation;
@@ -44,28 +180,41 @@ function setRadarSource() {
 
   const site = $('station').value;
   const product = $('product').value;
-  if (radarSites[site]) map.setView(radarSites[site], 6);
-  stationRadarLayer = L.tileLayer.wms(
-    IEM + '/cgi-bin/wms/nexrad/ridge.cgi?sector=' + encodeURIComponent(site) + '&prod=' + encodeURIComponent(product),
+  if (radarSites[site] && !preserveView) map.setView(radarSites[site], 6);
+  const stationLayer = L.tileLayer(
+    IEM + '/cache/tile.py/1.0.0/ridge::' + site + '-' + product + '-0/{z}/{x}/{y}.png',
     {
-      layers: 'single', format: 'image/png', transparent: true, version: '1.1.1',
+      maxNativeZoom: 10, maxZoom: 18, updateWhenIdle: true, keepBuffer: 1,
       opacity: Number($('opacity').value) / 100,
+      className: 'radar-layer',
       attribution: 'NEXRAD via Iowa Environmental Mesonet'
     }
-  ).addTo(map);
-  $('radarTime').textContent = site + ' · ' + product + ' · latest station scan';
-  $('mapStatus').textContent = site + ' NEXRAD · ' + product + ' · current scan';
+  );
+  stationRadarLayer = stationLayer;
+  stationLayer.on('tileerror', () => {
+    if (stationRadarLayer !== stationLayer || stationFrames.length) return;
+    $('mapStatus').textContent = site + ' NEXRAD tile unavailable; retrying';
+  });
+  stationLayer.on('tileload', () => {
+    if (stationRadarLayer !== stationLayer || stationFrames.length) return;
+    $('mapStatus').textContent = site + ' NEXRAD · ' + product + ' · current scan';
+  });
+  stationLayer.addTo(map);
+  $('radarTime').textContent = site + ' · ' + product + ' · loading station history…';
+  $('mapStatus').textContent = site + ' NEXRAD · loading recent scans…';
+  refreshStationFrames(site, product);
 }
 
 function setGoesLayer() {
   if (goesLayer && map.hasLayer(goesLayer)) map.removeLayer(goesLayer);
   goesLayer = null;
-  const channel = $('satellite').value;
-  if (channel === 'off') return;
+  const selectedChannel = $('satellite').value;
+  if (selectedChannel === 'off') return;
+  const channel = selectedChannel.padStart(2, '0');
   const label = { '02': 'visible imagery · daytime', '13': 'infrared imagery', '09': 'water vapor imagery' }[channel];
   goesLayer = L.tileLayer(
     IEM + '/cache/tile.py/1.0.0/goes_east_conus_ch' + channel + '/{z}/{x}/{y}.png',
-    { tms: true, maxZoom: 10, opacity: .67, attribution: 'GOES East imagery © NOAA / Iowa Environmental Mesonet' }
+    { maxNativeZoom: 10, maxZoom: 18, opacity: .67, attribution: 'GOES East imagery © NOAA / Iowa Environmental Mesonet' }
   ).addTo(map);
   if (radarLayer) radarLayer.bringToFront();
   if (stationRadarLayer) stationRadarLayer.bringToFront();
@@ -127,12 +276,17 @@ async function refreshAlerts() {
 }
 
 countyOutlineLayer = L.tileLayer(IEM + '/c/tile.py/1.0.0/uscounties/{z}/{x}/{y}.png', {
-  tms: true, opacity: .55, maxZoom: 18, attribution: 'County outlines © Iowa Environmental Mesonet'
+  opacity: .55, maxZoom: 18, attribution: 'County outlines © Iowa Environmental Mesonet'
 }).addTo(map);
+setGoesLayer();
 setRadarSource();
 refreshAlerts();
 setInterval(refreshAlerts, 60000);
-setInterval(() => { if ($('radarMode').value === 'station') setRadarSource(); }, 300000);
+setInterval(() => {
+  if ($('radarMode').value === 'station' && !playing) {
+    refreshStationFrames($('station').value, $('product').value, true);
+  }
+}, 300000);
 let radarClockTimezone = undefined;
 let localBannerAlerts = [];
 let localBannerAlertIndex = 0;
@@ -245,9 +399,9 @@ updateRadarClock(); setInterval(updateRadarClock, 1000);
 refreshHomeBanner(); setInterval(refreshHomeBanner, 600000);
 setInterval(() => { if (localBannerAlerts.length > 1) { localBannerAlertIndex = (localBannerAlertIndex + 1) % localBannerAlerts.length; renderLocalBannerAlert(); } }, 7000);
 
-$('radarMode').addEventListener('change', setRadarSource);
-$('station').addEventListener('change', setRadarSource);
-$('product').addEventListener('change', setRadarSource);
+$('radarMode').addEventListener('change', () => setRadarSource());
+$('station').addEventListener('change', () => setRadarSource());
+$('product').addEventListener('change', () => setRadarSource(true));
 $('satellite').addEventListener('change', setGoesLayer);
 $('opacity').addEventListener('input', event => {
   const opacity = Number(event.target.value) / 100;
@@ -263,7 +417,12 @@ document.querySelector('.page-menu').addEventListener('click', event => {
 let radarFadeSerial = 0;
 let pendingRadarFadeLayer = null;
 function setFrameSmooth(index, afterFade) {
-  if (!frames.length || !map) return;
+  if (!map) return;
+  if ($('radarMode').value === 'station') {
+    setStationFrame(index, afterFade);
+    return;
+  }
+  if (!frames.length) return;
   const nextIndex = (index + frames.length) % frames.length;
   frameIndex = nextIndex;
   const serial = ++radarFadeSerial;
@@ -291,13 +450,13 @@ function setFrameSmooth(index, afterFade) {
     });
     if (previous && previous !== nextLayer) setTimeout(() => {
       if (map.hasLayer(previous)) map.removeLayer(previous);
-    }, 760);
+    }, 500);
     $('timeline').value = nextIndex;
     $('oldest').textContent = stamp(frames[0].time);
     $('newest').textContent = stamp(frames.at(-1).time);
     $('radarTime').textContent = stamp(frames[nextIndex].time) + ' · RainViewer reflectivity';
     $('mapStatus').textContent = 'Radar · ' + stamp(frames[nextIndex].time);
-    if (afterFade) setTimeout(afterFade, 760);
+    if (afterFade) setTimeout(afterFade, 500);
   });
   nextLayer.addTo(map);
 }
@@ -311,9 +470,9 @@ tick = function smoothPlaybackTick() {
 };
 
 const setRadarSourceBeforeFade = setRadarSource;
-setRadarSource = function stopFadeBeforeSourceChange() {
+setRadarSource = function stopFadeBeforeSourceChange(preserveView = false) {
   radarFadeSerial++;
   if (pendingRadarFadeLayer && map && map.hasLayer(pendingRadarFadeLayer)) map.removeLayer(pendingRadarFadeLayer);
   pendingRadarFadeLayer = null;
-  setRadarSourceBeforeFade();
+  setRadarSourceBeforeFade(preserveView);
 };
