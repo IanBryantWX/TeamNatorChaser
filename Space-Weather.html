@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Weather | Team Nator Chaser</title>
+<meta name="description" content="Live space weather, aurora forecasts, upcoming launches, and an International Space Station tracker.">
+<link rel="icon" href="teamnator-logo.jpg" type="image/jpeg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--panel:#121b23;--panel2:#17232d;--line:#263540;--muted:#92a3ad;--text:#edf3f4;--lime:#c5fa72;--pink:#e84cb2;--cyan:#71def1;--orange:#ffb857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--cyan)}
+button{font:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.shell{max-width:1280px;margin:auto;padding:22px 28px 38px}
+.top{position:sticky;top:0;z-index:2200;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -28px;padding:12px 28px 10px;border-bottom:1px solid var(--line);background:rgba(11,17,23,.97);backdrop-filter:blur(12px)}
+.banner-lights{position:absolute;left:28px;right:28px;top:0;height:8px;display:flex;justify-content:space-between;pointer-events:none}
+.banner-lights i{width:7px;height:7px;border-radius:50%;background:#72e9ff;box-shadow:0 0 8px 3px #63dfff88;animation:twinkle 2.4s ease-in-out infinite alternate}
+.banner-lights i:nth-child(3n){background:#ef55c4;box-shadow:0 0 8px 3px #e84cb288;animation-delay:-.9s}
+.banner-lights i:nth-child(3n + 1){background:#e5d750;box-shadow:0 0 8px 3px #e5d75088;animation-delay:-1.6s}
+@keyframes twinkle{from{opacity:.45;transform:scale(.72)}to{opacity:1;transform:scale(1.1)}}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#101820;display:grid;place-items:center;border:1px solid #3b4350;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brandname{font-size:18px;font-weight:950;letter-spacing:.09em;white-space:nowrap}
+.brandname span{color:var(--pink)}
+.subbrand{color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.local-clock{margin-top:7px}.clock-label{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.1em}.clock{display:block;font-size:10px}
+.topright{display:flex;align-items:center;gap:8px;width:min(610px,55%);min-width:0}
+.page-menu{position:relative;flex:0 0 auto;color:var(--text)}
+.page-menu summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(7,13,18,.86);cursor:pointer;white-space:nowrap}
+.page-menu summary::-webkit-details-marker{display:none}
+.page-menu summary:hover,.page-menu[open] summary{border-color:var(--pink)}
+.page-menu-kicker{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.1em}
+.page-menu summary strong{font-size:11px}.page-menu-caret{color:var(--lime);font-size:14px}
+.page-menu-panel{position:absolute;z-index:3100;top:calc(100% + 7px);left:0;min-width:205px;padding:6px;border:1px solid var(--line);border-radius:10px;background:rgba(10,17,23,.98);box-shadow:0 14px 34px #0009;backdrop-filter:blur(12px)}
+.page-menu-panel a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 10px;border-radius:7px;color:var(--text);font-size:11px;text-decoration:none;white-space:nowrap}
+.page-menu-panel a:hover,.page-menu-panel a[aria-current=page]{background:#e84cb218;color:var(--pink)}
+.page-menu-panel small{color:var(--muted);font-size:9px}
+.top-status{display:grid;grid-template-columns:minmax(135px,.9fr) minmax(170px,1.2fr);gap:8px;flex:1;min-width:0}
+.top-mini{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(7,13,18,.84);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.top-mini-label{color:var(--pink);font-size:8px;font-weight:850;letter-spacing:.1em}
+.top-mini strong{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-mini-detail{color:var(--muted);font-size:9px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-mini-meter{height:3px;margin-top:3px;overflow:hidden;border-radius:4px;background:#34444d}
+.top-mini-meter i{display:block;width:4%;height:100%;background:var(--lime);transition:width .3s ease}
+.top-alert-head{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.top-alert-head small{font-size:8px;color:var(--muted);white-space:nowrap}
+.top-space-weather .top-mini-meter i{width:0}
+.top-space-weather.chance-red{border-color:#ff5664cc;background:rgba(136,37,47,.25)}
+.top-space-weather.chance-orange{border-color:#ffab54cc;background:rgba(136,69,20,.24)}
+.top-space-weather.chance-yellow{border-color:#ffd34ecc;background:rgba(139,110,21,.22)}
+.top-space-weather.chance-green{border-color:#72e99acc;background:rgba(54,136,83,.22)}
+.top-space-weather.chance-red .top-mini-meter i{background:#ff5664}
+.top-space-weather.chance-orange .top-mini-meter i{background:#ffab54}
+.top-space-weather.chance-yellow .top-mini-meter i{background:#ffd34e}
+.top-space-weather.chance-green .top-mini-meter i{background:#72e99a}
+.top-alert.tone-warning{border-color:#ff5664cc;background:rgba(136,37,47,.28)}
+.top-alert.tone-watch{border-color:#ffab54cc;background:rgba(136,69,20,.27)}
+.top-alert.tone-advisory{border-color:#ffdc67cc;background:rgba(139,110,21,.24)}
+.top-alert.tone-clear{border-color:#a6ea5666}
+.top-alert.tone-offline{border-color:#637680;background:rgba(70,86,96,.2)}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:28px 0 20px}
+.eyebrow,.section-kicker{color:var(--pink);font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+h1{margin-bottom:8px;font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.035em}
+.intro p{max-width:700px;margin:0;color:var(--muted);font-size:14px}
+.live-chip{flex:none;padding:10px 13px;border:1px solid #72e9ff55;border-radius:10px;background:#71def111}
+.live-chip strong,.live-chip span{display:block}.live-chip strong{color:var(--cyan);font-size:10px;letter-spacing:.12em}.live-chip span{color:var(--muted);font-size:10px}
+.solar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{min-width:0;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 12px 30px #0002;padding:17px}
+.card-heading,.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-heading h2,.section-heading h2{margin:3px 0 0;font-size:18px;letter-spacing:-.02em}
+.card-heading .section-kicker{font-size:8px}
+.small-button,.action-button{border:1px solid var(--line);border-radius:8px;background:#0a1218;color:var(--text);padding:7px 10px;cursor:pointer;font-size:10px;font-weight:750}
+.small-button:hover,.action-button:hover{border-color:var(--lime);color:var(--lime)}
+.small-button:disabled,.action-button:disabled{opacity:.55;cursor:not-allowed}
+.scale-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.scale-item{min-width:0;padding:11px 9px;border:1px solid #2c3b46;border-radius:10px;background:#0b141b}
+.scale-item span,.scale-item small{display:block;color:var(--muted);font-size:9px}
+.scale-item strong{display:block;margin:5px 0;color:var(--text);font-size:23px;line-height:1}
+.scale-item small{min-height:26px}
+.data-note{margin:12px 0 0;color:var(--muted);font-size:9px}
+.metric-line{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:14px 0 8px}
+.metric-line strong{color:var(--lime);font-size:28px;line-height:1}
+.metric-line span{color:var(--muted);font-size:10px;text-align:right}
+.chart-frame{margin:8px 0 0;border:1px solid #263944;border-radius:10px;background:linear-gradient(180deg,#09141b,#101c25);overflow:hidden}
+.chart-frame svg{display:block;width:100%;height:145px}
+.chart-grid{stroke:#2a3b46;stroke-width:1;stroke-dasharray:3 5}
+.xray-line{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chart-axis{fill:#91a4ad;font:9px system-ui,sans-serif}
+.chart-caption{display:flex;justify-content:space-between;gap:8px;padding:0 9px 8px;color:var(--muted);font-size:9px}
+.forecast-value{margin:10px 0 4px;color:var(--lime);font-size:28px;font-weight:900;line-height:1}
+.forecast-copy{color:var(--muted);font-size:11px}
+.aurora-visual{position:relative;height:188px;margin:11px 0 8px;overflow:hidden;border:1px solid #263944;border-radius:10px;background:radial-gradient(ellipse at center,#10252d 0,#09141b 75%)}
+.aurora-canvas{display:block;width:100%;height:100%;animation:auroraPulse 7s ease-in-out infinite}
+.aurora-map-label{position:absolute;top:8px;left:9px;color:#a8bac3;font-size:8px;font-weight:800;letter-spacing:.1em}
+.aurora-legend{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:9px}
+.aurora-legend span{display:inline-flex;align-items:center;gap:4px}
+.aurora-legend i{width:8px;height:8px;border-radius:50%;background:#55de8b}
+.aurora-legend span:nth-child(2) i{background:#69e4cc}
+.aurora-legend span:nth-child(3) i{background:#76c9ff}
+.aurora-status{min-height:28px;margin:8px 0 0;color:var(--muted);font-size:9px}
+@keyframes auroraPulse{0%,100%{filter:brightness(.88) saturate(.92)}50%{filter:brightness(1.18) saturate(1.15)}}
+.source-link{display:inline-flex;margin-top:12px;color:var(--cyan);font-size:10px;font-weight:750;text-decoration:none}
+.source-link:hover{text-decoration:underline}
+.launch-section{margin-top:17px}
+.section-heading{align-items:end;margin-bottom:11px}
+.section-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.section-status{color:var(--muted);font-size:10px;text-align:right}
+.iss-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,var(--panel),var(--panel2));padding:14px}
+.iss-tracker-card .card-heading h2{font-size:16px}
+.iss-tracker-card .section-status{max-width:104px}
+.map-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.map-heading strong{font-size:13px}.map-heading span{display:block;color:var(--muted);font-size:10px}
+#issMap{height:225px;border:1px solid #36434a;border-radius:10px;background:#101820;overflow:hidden}
+.iss-map-legend{display:flex;flex-wrap:wrap;gap:13px;margin:8px 0 0;color:var(--muted);font-size:9px}
+.iss-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.legend-sun{color:#ffd166;font-size:15px;line-height:1}
+.legend-night{width:12px;height:9px;border:1px solid #8798fa;border-radius:3px;background:#111c43}
+.sun-marker-wrap{border:0;background:transparent}
+.sun-marker{display:block;color:#ffd166;font-size:22px;line-height:24px;text-align:center;text-shadow:0 0 5px #ffd166,0 0 12px #ff9f1c}
+.iss-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.iss-metric{padding:9px;border-radius:9px;background:#0b141b;border:1px solid #273741}
+.iss-metric span,.iss-metric small{display:block;color:var(--muted);font-size:9px}
+.iss-metric strong{display:block;margin:3px 0;font-size:14px}
+.launch-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.launch-item{min-width:0;padding:12px;border:1px solid #2b3a44;border-radius:11px;background:#0b141b}
+.launch-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.launch-item h3{margin:0;font-size:13px;line-height:1.35}
+.launch-badge{flex:none;padding:3px 7px;border:1px solid #71def155;border-radius:20px;color:var(--cyan);font-size:8px;font-weight:800}
+.launch-badge.is-go{border-color:#72e99a66;background:#36c87918;color:#72e99a}
+.launch-badge.is-no-go{border-color:#ff707066;background:#ff4a5618;color:#ff858c}
+.launch-meta{margin:7px 0 0;color:var(--muted);font-size:10px}
+.launch-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.launch-item a{display:inline-block;margin-top:8px;color:var(--lime);font-size:10px;font-weight:750;text-decoration:none}
+.launch-item a:hover{text-decoration:underline}
+.launch-webcast{margin-top:10px}
+.launch-webcast summary{color:var(--cyan);font-size:10px;font-weight:750;cursor:pointer}
+.launch-webcast-frame{aspect-ratio:16/9;margin-top:8px;overflow:hidden;border:1px solid #36434a;border-radius:8px;background:#05090c}
+.launch-webcast-frame iframe{width:100%;height:100%;border:0}
+.empty-state{grid-column:1/-1;margin:0;padding:14px;border:1px dashed #3b4a54;border-radius:10px;color:var(--muted);font-size:11px}
+.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:17px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
+.footer a{color:var(--cyan);text-decoration:none}.footer a:hover{text-decoration:underline}
+.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:1000px){.top{flex-wrap:wrap}.topright{width:100%}.solar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.shell{padding:16px 16px 30px}.top{margin:0 -16px;padding:12px 16px 10px}.brand{gap:9px}.logo{width:54px;height:54px}.brandname{font-size:14px}.subbrand{font-size:9px}.local-clock{margin-top:4px}.topright{display:grid;grid-template-columns:1fr}.top-status{grid-template-columns:1fr 1fr}.page-menu{width:max-content}.intro{align-items:flex-start;flex-direction:column;padding-top:21px}.live-chip{align-self:flex-start}.solar-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.section-status{text-align:left}.launch-list{grid-template-columns:1fr}#issMap{height:270px}}
+@media(prefers-reduced-motion:reduce){.banner-lights i,.aurora-canvas{animation:none}.top-mini-meter i{transition:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<div class="banner-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="brand"><div class="logo"><img src="teamnator-logo.jpg" alt="Teamnator Chaser tornado logo"></div><div><div class="brandname">TEAM NATOR <span>CHASER</span></div><div class="subbrand">Storm desk · field conditions</div><div class="local-clock"><span class="clock-label">LOCAL TIME</span><time class="clock" id="clock">Loading…</time></div></div></div>
+<div class="topright">
+<details class="page-menu"><summary aria-label="Page menu; Space Weather is the current page"><span class="page-menu-kicker">PAGE</span><strong>Space Weather</strong><span class="page-menu-caret" aria-hidden="true">⌄</span></summary><nav class="page-menu-panel" aria-label="Site navigation"><a href="Teamnator-Chaser-state-borders.html"><strong>Home</strong><small>Weather and forecast</small></a><a href="Radar-Operations.html"><strong>Radar Operations</strong><small>Detailed radar workspace</small></a><a href="Meet-the-Stormchaser.html"><strong>Meet the Stormchaser</strong><small>About Ian Bryant</small></a><a href="Vehicle-Tour.html"><strong>Vehicle Tour</strong><small>Interactive vehicle tour</small></a><a href="Space-Weather.html" aria-current="page"><strong>Space Weather</strong><small>Sun, launches, and ISS</small></a></nav></details>
+<div class="top-status">
+<section class="top-mini top-space-weather" id="topSpaceWeatherBox"><span class="top-mini-label">SPACE WEATHER OUTLOOK</span><strong id="topSpaceWeatherLabel">Checking NOAA forecast…</strong><span class="top-mini-detail" id="topSpaceWeatherMeta">Loading aurora probability</span><div class="top-mini-meter"><i id="topSpaceWeatherMeter"></i></div></section>
+<section class="top-mini top-alert tone-clear" id="topAlertBox"><div class="top-alert-head"><span class="top-mini-label">LOCAL NWS ALERT</span><small id="topAlertCycle">CHECKING</small></div><strong id="alerttitle">Checking alerts…</strong><span class="top-mini-detail" id="alerttext">Loading local advisories</span></section>
+</div>
+</div>
+</header>
+
+<section class="intro">
+<div><div class="eyebrow">SPACE WEATHER AND ORBIT</div><h1>The Sun, the station, and the next launch.</h1><p>Follow current solar activity, NOAA space-weather conditions, upcoming launches, and the International Space Station in orbit.</p></div>
+<div class="live-chip"><strong>LIVE SPACE DESK</strong><span>NOAA · NASA · ISS tracking</span></div>
+</section>
+
+<section class="solar-grid" aria-label="Space weather conditions">
+<article class="card">
+<div class="card-heading"><div><div class="section-kicker">NOAA SPACE WEATHER SCALES</div><h2>Current conditions</h2></div><button class="small-button" id="refreshSolar" type="button">Refresh</button></div>
+<div class="scale-grid">
+<div class="scale-item"><span>Geomagnetic storm</span><strong id="gScale">—</strong><small id="gText">Waiting for NOAA data</small></div>
+<div class="scale-item"><span>Solar radiation</span><strong id="sScale">—</strong><small id="sText">Waiting for NOAA data</small></div>
+<div class="scale-item"><span>Radio blackout</span><strong id="rScale">—</strong><small id="rText">Waiting for NOAA data</small></div>
+</div>
+<p class="data-note" id="scaleUpdated" role="status" aria-live="polite">Loading NOAA Space Weather Scales…</p>
+</article>
+
+<article class="card">
+<div class="card-heading"><div><div class="section-kicker">GOES X-RAY FLUX</div><h2>Solar flare activity</h2></div><span class="launch-badge" id="xrayStatus">LOADING</span></div>
+<div class="metric-line"><strong id="xrayClass">—</strong><span id="xrayMeta">Awaiting GOES observations</span></div>
+<figure class="chart-frame"><svg viewBox="0 0 620 180" role="img" aria-label="Recent GOES X-ray flux, plotted on a logarithmic scale"><title>GOES X-ray flux over the latest six hours</title><line class="chart-grid" x1="42" y1="25" x2="610" y2="25"></line><line class="chart-grid" x1="42" y1="55" x2="610" y2="55"></line><line class="chart-grid" x1="42" y1="85" x2="610" y2="85"></line><line class="chart-grid" x1="42" y1="115" x2="610" y2="115"></line><line class="chart-grid" x1="42" y1="145" x2="610" y2="145"></line><text class="chart-axis" x="5" y="28">X</text><text class="chart-axis" x="5" y="58">M</text><text class="chart-axis" x="5" y="88">C</text><text class="chart-axis" x="5" y="118">B</text><text class="chart-axis" x="5" y="148">A</text><polyline class="xray-line" id="xrayLine" points=""></polyline></svg><figcaption class="chart-caption"><span id="xrayStart">Six hours ago</span><span id="xrayEnd">Latest</span></figcaption></figure>
+<p class="data-note" id="xrayUpdated" role="status" aria-live="polite">NOAA GOES X-ray data is loading.</p>
+</article>
+
+<article class="card forecast-card">
+<div class="card-heading"><div><div class="section-kicker">GEOMAGNETIC OUTLOOK</div><h2>Aurora forecast</h2></div><span class="launch-badge" id="auroraStatus">LOADING</span></div>
+<div class="aurora-visual"><canvas class="aurora-canvas" id="auroraCanvas" role="img" aria-label="Loading NOAA northern aurora forecast"></canvas><span class="aurora-map-label">NOAA OVATION · NORTH POLAR VIEW</span></div>
+<div class="aurora-legend" aria-label="Aurora probability legend"><span><i></i>5–9%</span><span><i></i>10–19%</span><span><i></i>20%+</span></div>
+<p class="aurora-status" id="auroraUpdated" role="status" aria-live="polite">Loading NOAA's 30-minute aurora forecast…</p>
+<div class="forecast-value" id="forecastKp">—</div>
+<div class="forecast-copy"><strong>Three-day maximum Kp</strong> · <span id="forecastSummary">Loading NOAA's forecast…</span></div>
+<p class="data-note" id="forecastUpdated" role="status" aria-live="polite">NOAA forecast issuance time will appear here.</p>
+<a class="source-link" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener noreferrer">Open NOAA aurora forecast</a>
+</article>
+<article class="iss-card iss-tracker-card" aria-labelledby="issHeading">
+<div class="card-heading"><div><div class="section-kicker">LIVE ORBIT AND DAYLIGHT</div><h2 id="issHeading">ISS tracker</h2></div><div class="section-status" id="issUpdate" role="status" aria-live="polite">Waiting for ISS position…</div></div>
+<div class="map-heading"><div><strong>ISS position</strong><span id="issCoordinates">Locating the station…</span></div><button class="small-button" id="centerIss" type="button" disabled>Center on ISS</button></div>
+<div id="issMap" role="application" aria-label="Interactive map showing the live International Space Station position"></div>
+<div class="iss-map-legend" aria-label="Map sunlight legend"><span><i class="legend-sun" aria-hidden="true">☀</i> Sun directly overhead</span><span><i class="legend-night" aria-hidden="true"></i> Earth's night shadow</span></div>
+<div class="iss-metrics">
+<div class="iss-metric"><span>Altitude</span><strong id="issAltitude">—</strong><small>above Earth</small></div>
+<div class="iss-metric"><span>Orbital speed</span><strong id="issSpeed">—</strong><small>around Earth</small></div>
+<div class="iss-metric"><span>Current view</span><strong id="issVisibility">—</strong><small>station lighting</small></div>
+</div>
+</article>
+</section>
+
+<section class="card launch-section" aria-labelledby="launchHeading">
+<div class="section-heading"><div><div class="section-kicker">WHAT'S NEXT</div><h2 id="launchHeading">Upcoming space launches</h2><p>Launch times are local and schedules can change. Data is cached for 15 minutes.</p></div><button class="small-button" id="refreshLaunches" type="button">Refresh launches</button></div>
+<p class="data-note" id="launchStatus" role="status" aria-live="polite">Loading launch schedule…</p>
+<div class="launch-list" id="launchList"><p class="empty-state">Fetching upcoming launches…</p></div>
+</section>
+
+<footer class="footer"><span>Space weather: NOAA Space Weather Prediction Center · X-ray observations: NOAA GOES</span><span>Launch schedule: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener noreferrer">The Space Devs</a> · Backup: <a href="https://www.rocketlaunch.live/" target="_blank" rel="noopener noreferrer">RocketLaunch.Live</a> · ISS position: <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a></span></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="space-weather.js"></script>
+</body>
+</html>
