@@ -938,7 +938,7 @@
 
   function updateClock() {
     setText('clock', new Intl.DateTimeFormat(undefined, {
-      weekday: 'short',
+      weekday: 'long',
       month: 'short',
       day: 'numeric',
       hour: 'numeric',

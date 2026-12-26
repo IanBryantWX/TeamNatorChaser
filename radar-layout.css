@@ -1,0 +1,65 @@
+@media (min-width: 601px) {
+  .mapcard > .spc-map-toolbar {
+    position: static;
+    top: auto;
+    right: auto;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 9px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(7, 13, 18, .84);
+  }
+
+  .mapcard > .spc-map-toolbar > span {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .mapcard > .spc-map-toolbar {
+    position: static;
+    top: auto;
+    right: auto;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 8px;
+    padding: 7px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(7, 13, 18, .84);
+  }
+
+  .mapcard > .spc-map-toolbar > span {
+    flex-basis: 100%;
+  }
+
+  .topright {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .page-menu {
+    justify-self: start;
+  }
+
+  .top-status {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .leaflet-control-attribution {
+    max-height: 40px;
+    overflow: auto;
+    padding: 2px 4px;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+}
