@@ -1,0 +1,140 @@
+.weather-advice {
+  display: grid;
+  gap: 9px;
+}
+
+.weather-advice-summary {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.weather-advice-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.weather-advice-item {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 58px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(7, 13, 18, .42);
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+.weather-advice-icon,
+.weather-advice-umbrella-icon {
+  display: grid;
+  place-items: center;
+  color: var(--pink);
+}
+
+.weather-advice-icon svg {
+  width: 30px;
+  height: 30px;
+  fill: rgba(232, 76, 178, .13);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.weather-advice-umbrella {
+  display: grid;
+  grid-template-columns: auto auto minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.weather-advice-umbrella-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: rgba(115, 216, 223, .12);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.weather-advice-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #34444d;
+}
+
+.weather-advice-meter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lime), var(--pink));
+  transition: width .35s ease;
+}
+
+.weather-advice-source,
+.weather-advice-alert {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.weather-advice-alert {
+  color: #ffd36a;
+}
+
+.nation-item.severity-extreme {
+  border-color: #ff304d;
+  background-color: rgba(105, 20, 33, .48);
+}
+
+.nation-item.severity-severe {
+  border-color: #ff693d;
+  background-color: rgba(111, 42, 22, .46);
+}
+
+.nation-item.severity-moderate {
+  border-color: #f4c542;
+  background-color: rgba(100, 78, 17, .42);
+}
+
+.nation-item.severity-minor {
+  border-color: #45bfd2;
+  background-color: rgba(19, 70, 82, .42);
+}
+
+.nation-item.severity-unknown {
+  border-color: #75808a;
+}
+
+.nation-item.severity-extreme .nation-severity {
+  color: #ffb5bd;
+}
+
+.nation-item.severity-severe .nation-severity {
+  color: #ffc09e;
+}
+
+.nation-item.severity-moderate .nation-severity {
+  color: #ffe38a;
+}
+
+.nation-item.severity-minor .nation-severity {
+  color: #a7eff8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-advice-meter span {
+    transition: none;
+  }
+}

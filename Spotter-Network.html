@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1117">
+<meta name="description" content="Follow Team Nator Chaser's public Spotter Network position and live radar when a recent report is available.">
+<title>Where is Team Nator Chaser · Team Nator Chaser</title>
+<link rel="icon" href="teamnator-logo.jpg" type="image/jpeg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="noaa-radio.css">
+<link rel="stylesheet" href="spotter-network.css">
+<link rel="stylesheet" href="mobile-banner.css">
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><img src="teamnator-logo.jpg" alt="Team Nator Chaser logo"></div>
+      <div>
+        <div class="brandname">TEAM NATOR <span>CHASER</span></div>
+        <div class="subbrand">Storm desk · field conditions</div>
+        <div class="local-clock"><span class="clock-label" id="clockLabel">LOCAL TIME · CURRENT LOCATION</span><time class="clock" id="clock">Loading…</time></div>
+      </div>
+    </div>
+    <div class="topright">
+      <details class="page-menu">
+        <summary aria-label="Page menu; Where is Team Nator Chaser is current"><span class="page-menu-kicker">PAGE</span><strong>Where is Team Nator Chaser</strong><span class="page-menu-caret" aria-hidden="true">⌄</span></summary>
+        <nav class="page-menu-panel" aria-label="Site navigation">
+          <a href="index.html"><strong>Home</strong><small>Weather and forecast</small></a>
+          <a href="Radar-Operations.html"><strong>Radar Operations</strong><small>Detailed radar workspace</small></a>
+          <a href="Meet-the-Stormchaser.html"><strong>Meet the Stormchaser</strong><small>About Ian Bryant</small></a>
+          <a href="Vehicle-Tour.html"><strong>Vehicle Tour</strong><small>Explore the chase vehicle</small></a>
+          <a href="Space-Weather.html"><strong>Space Weather</strong><small>Solar activity and launches</small></a>
+          <a href="Spotter-Network.html" aria-current="page"><strong>Where is Team Nator Chaser</strong><small>Team location updates</small></a>
+        </nav>
+      </details>
+      <div class="top-status">
+        <section class="top-mini top-outlook risk-low" id="topOutlookBox">
+          <span class="top-mini-label">STORM OUTLOOK</span>
+          <strong id="topRiskLabel">Checking forecast…</strong>
+          <span class="top-mini-detail" id="topRiskMeta">Waiting for your location</span>
+          <div class="top-mini-meter"><i id="topRiskMeter"></i></div>
+        </section>
+        <section class="top-mini top-alert tone-clear" id="topAlertBox">
+          <div class="top-alert-head">
+            <span class="top-mini-label">LOCAL NWS ALERT</span>
+            <small id="topAlertCycle">CHECKING</small>
+          </div>
+          <strong id="alerttitle">Checking alerts…</strong>
+          <span class="top-mini-detail" id="alerttext">Waiting for your location</span>
+        </section>
+      </div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="eyebrow">Public field location</div>
+    <h1>Where is Team Nator Chaser?</h1>
+    <p>Exact map locations and coordinates appear only for reports less than three hours old. Older reports are marked stale and hidden.</p>
+  </section>
+
+  <section class="tracker-card" aria-label="Team Spotter Network position">
+    <div class="tracker-heading">
+      <div>
+        <div class="info-kicker">SPOTTER NETWORK · PUBLIC MARKER 125617</div>
+        <h2>Latest shared position</h2>
+      </div>
+      <button class="refresh-button" id="refreshPosition" type="button">Refresh position</button>
+    </div>
+    <div class="position-summary">
+      <span class="position-badge" id="positionBadge" data-state="loading">CHECKING</span>
+      <span class="position-message" id="positionMessage" role="status" aria-live="polite">Checking Spotter Network…</span>
+    </div>
+    <div class="chase-state" id="chaseState" hidden aria-live="polite">
+      <img src="spotter-network-assets/team-nator-not-chasing.jpg" alt="Team Nator Chaser logo over a dramatic storm and lightning scene">
+      <div class="chase-state-overlay">
+        <span>TEAM STATUS</span>
+        <h2>Team Nator Chaser is not chasing right now</h2>
+      </div>
+    </div>
+    <section class="radar-toolbar" id="radarControls" aria-label="Radar playback controls" hidden>
+      <div class="radar-actions">
+        <button id="radarPlay" type="button" aria-label="Play radar animation" disabled>▶ Play</button>
+        <button id="radarPrev" type="button" aria-label="Previous radar frame" disabled>◀</button>
+        <button id="radarNext" type="button" aria-label="Next radar frame" disabled>▶</button>
+      </div>
+      <label class="radar-timeline"><span id="radarOldest">—</span><input id="radarSlider" type="range" min="0" max="0" value="0" aria-label="Radar frame timeline" disabled><span id="radarNewest">—</span></label>
+      <label class="radar-opacity">Opacity <input id="radarOpacity" type="range" min="10" max="100" value="72" aria-label="Radar overlay opacity"></label>
+      <div class="radar-meta" id="radarTime" role="status" aria-live="polite">Radar loads with a recent position.</div>
+    </section>
+    <div class="map-wrap" id="mapWrap" hidden>
+      <div id="spotterMap" role="application" aria-label="Map showing the latest reported Team Nator Chaser position"></div>
+      <div class="map-fallback" id="mapFallback" hidden>Map tiles are unavailable. The reported coordinates are listed above.</div>
+    </div>
+    <div class="position-details">
+      <div><span>LAST REPORTED</span><strong id="positionTime">Waiting for report…</strong></div>
+      <div><span>MAP POSITION</span><strong id="positionCoordinates">Hidden until a recent report</strong></div>
+    </div>
+    <p class="tracker-note">Location is provided by Spotter Network and may be delayed or unavailable. The map shows only this public marker's position and report time.</p>
+    <a class="network-link" href="https://www.spotternetwork.org/pages/map" target="_blank" rel="noopener noreferrer">Open Spotter Network</a>
+  </section>
+
+  <footer class="footer"><span>Team Nator Chaser · Storm desk · field conditions</span><span>Stay weather savvy.</span></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="noaa-radio.js" defer></script>
+<script src="spotter-network.js" defer></script>
+<script src="current-location.js" defer></script></body>
+</html>

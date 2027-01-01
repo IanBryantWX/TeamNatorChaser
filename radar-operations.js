@@ -398,6 +398,11 @@ async function refreshHomeBanner() {
 updateRadarClock(); setInterval(updateRadarClock, 1000);
 refreshHomeBanner(); setInterval(refreshHomeBanner, 600000);
 setInterval(() => { if (localBannerAlerts.length > 1) { localBannerAlertIndex = (localBannerAlertIndex + 1) % localBannerAlerts.length; renderLocalBannerAlert(); } }, 7000);
+window.addEventListener('teamnator:locationchange', event => {
+  const place = event.detail && event.detail.location;
+  if (place && map) map.setView([place.latitude, place.longitude], Math.max(map.getZoom(), 6));
+  void refreshHomeBanner();
+});
 
 $('radarMode').addEventListener('change', () => setRadarSource());
 $('station').addEventListener('change', () => setRadarSource());

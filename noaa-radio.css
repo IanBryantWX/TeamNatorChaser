@@ -2,6 +2,17 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+  gap: 6px;
+}
+
+.top {
+  padding-top: 8px !important;
+  padding-bottom: 6px !important;
+}
+
+.top .logo {
+  width: 58px;
+  height: 58px;
 }
 
 .topright > .noaa-radio-widget {
@@ -23,12 +34,15 @@
   text-align: left;
 }
 
-.topright > .top-status {
+.topright > .top-status,
+.topright > .top-mini {
   grid-column: 1 / -1;
-  grid-row: 2;
   width: 100%;
 }
 
+.topright > .top-status {
+  grid-row: 2;
+}
 .noaa-radio-copy {
   display: grid;
   min-width: 0;
@@ -36,9 +50,10 @@
 }
 
 .noaa-radio-title {
+  white-space: nowrap;
   color: var(--lime, #c4f15b);
-  font-size: 9px;
-  letter-spacing: .11em;
+  font-size: 8px;
+  letter-spacing: .08em;
 }
 
 .noaa-radio-station,
@@ -47,8 +62,8 @@
 .noaa-radio-disclaimer {
   min-width: 0;
   color: var(--muted, #92a3ad);
-  font-size: 9px;
-  line-height: 1.2;
+  font-size: 8px;
+  line-height: 1.15;
 }
 
 .noaa-radio-station,
@@ -60,7 +75,7 @@
 }
 
 .noaa-radio-note {
-  font-size: 8px;
+  font-size: 7px;
 }
 
 .noaa-radio-actions {
@@ -76,14 +91,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 26px;
-  padding: 3px 7px;
+  min-height: 23px;
+  padding: 2px 5px;
   color: var(--text, #edf3f4);
   background: rgba(7, 13, 18, .82);
   border: 1px solid var(--line, #263540);
   border-radius: 7px;
   font: inherit;
-  font-size: 9px;
+  font-size: 8px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -110,7 +125,7 @@
 
 .noaa-radio-disclaimer {
   margin: 0;
-  font-size: 8px;
+  font-size: 7px;
 }
 
 .noaa-radio-widget audio {
@@ -125,6 +140,7 @@
   .topright > .noaa-radio-widget {
     grid-column: 2;
     grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
     padding: 4px;
   }
 
@@ -134,6 +150,7 @@
 
   .noaa-radio-actions {
     justify-content: flex-start;
+    gap: 3px;
   }
 }
 

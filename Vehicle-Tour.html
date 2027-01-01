@@ -75,18 +75,18 @@ body{margin:0;background:radial-gradient(ellipse at 80% 0,#1e3536 0,transparent 
 </style>
 
 <style>
-.top-status{display:none}
 #tourImage[src*="vehicle-front-cabin-trimmed"]{aspect-ratio:1.487}
 #tourImage[src*="vehicle-rear-cabin-trimmed"]{aspect-ratio:1.331}
 </style>
-</head>
+<link rel="stylesheet" href="noaa-radio.css">
+<link rel="stylesheet" href="mobile-banner.css"></head>
 <body>
 <main class="shell">
 <header class="top">
 
 <div class="brand"><div class="logo"><img src="teamnator-logo.jpg" alt="Teamnator Chaser tornado logo"></div><div><div class="brandname">TEAM NATOR <span>CHASER</span></div><div class="subbrand">Storm desk · field conditions</div><div class="local-clock"><span class="clock-label" id="clockLabel">LOCATION LOCAL TIME</span><time class="clock" id="clock">Loading…</time></div></div></div>
 <div class="topright">
-<details class="page-menu"><summary aria-label="Page menu; Vehicle Tour is current"><span class="page-menu-kicker">PAGE</span><strong>Vehicle Tour</strong><span class="page-menu-caret" aria-hidden="true">⌄</span></summary><nav class="page-menu-panel" aria-label="Site navigation"><a href="Teamnator-Chaser-state-borders.html"><strong>Home</strong><small>Weather and forecast</small></a><a href="Radar-Operations.html"><strong>Radar Operations</strong><small>Detailed radar workspace</small></a><a href="Meet-the-Stormchaser.html"><strong>Meet the Stormchaser</strong><small>About Ian Bryant</small></a><a href="Vehicle-Tour.html" aria-current="page"><strong>Vehicle Tour</strong><small>Explore the chase vehicle</small></a><a href="Space-Weather.html"><strong>Space Weather</strong><small>Solar activity and launches</small></a></nav></details>
+<details class="page-menu"><summary aria-label="Page menu; Vehicle Tour is current"><span class="page-menu-kicker">PAGE</span><strong>Vehicle Tour</strong><span class="page-menu-caret" aria-hidden="true">⌄</span></summary><nav class="page-menu-panel" aria-label="Site navigation"><a href="Teamnator-Chaser-state-borders.html"><strong>Home</strong><small>Weather and forecast</small></a><a href="Radar-Operations.html"><strong>Radar Operations</strong><small>Detailed radar workspace</small></a><a href="Meet-the-Stormchaser.html"><strong>Meet the Stormchaser</strong><small>About Ian Bryant</small></a><a href="Vehicle-Tour.html" aria-current="page"><strong>Vehicle Tour</strong><small>Explore the chase vehicle</small></a><a href="Space-Weather.html"><strong>Space Weather</strong><small>Solar activity and launches</small></a><a href="Spotter-Network.html"><strong>Where is Team Nator Chaser</strong><small>Team location updates</small></a></nav></details>
 <div class="top-status"><section class="top-mini top-outlook risk-low" id="topOutlookBox"><span class="top-mini-label">STORM OUTLOOK</span><strong id="topRiskLabel">Checking forecast…</strong><span class="top-mini-detail" id="topRiskMeta">Checking today’s conditions</span><div class="top-mini-meter"><i id="topRiskMeter"></i></div></section><section class="top-mini top-alert tone-clear" id="topAlertBox"><div class="top-alert-head"><span class="top-mini-label">LOCAL NWS ALERT</span><small id="topAlertCycle">CHECKING</small></div><strong id="alerttitle">Checking alerts…</strong><span class="top-mini-detail" id="alerttext">Loading local advisories</span></section></div>
 </div>
 </header>
@@ -204,5 +204,6 @@ async function refreshBanner(){
 tickClock();refreshBanner();setInterval(tickClock,1000);setInterval(refreshBanner,600000);setInterval(()=>{if(bannerAlerts.length>1){bannerAlertIndex=(bannerAlertIndex+1)%bannerAlerts.length;renderAlert()}},7000);
 </script>
 
-</body>
+<script src="noaa-radio.js" defer></script>
+<script src="current-location.js" defer></script></body>
 </html>

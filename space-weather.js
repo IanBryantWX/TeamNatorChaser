@@ -974,6 +974,9 @@
     $('refreshSolar').addEventListener('click', () => void refreshSolar());
     $('refreshLaunches').addEventListener('click', () => void refreshLaunches());
     window.addEventListener('resize', drawAuroraForecast);
+    window.addEventListener('teamnator:locationchange', () => {
+      void refreshHeaderBanner();
+    });
 
     void refreshHeaderBanner();
     window.setInterval(() => {

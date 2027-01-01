@@ -1,0 +1,246 @@
+@media (max-width: 640px) {
+  .top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    align-items: center !important;
+    gap: 0 !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+    box-sizing: border-box;
+    height: 15vh;
+    height: 15svh;
+    min-height: 84px;
+    padding: 0 8px !important;
+  }
+
+  #home .grid {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #home .grid > .card {
+    min-width: 0;
+  }
+
+  .page-menu-panel {
+    position: fixed;
+    top: max(96px, calc(15svh + 12px));
+    right: 8px;
+    left: auto;
+    width: max-content;
+    min-width: min(205px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+  }
+
+  .page-menu-panel a {
+    white-space: normal;
+  }
+
+  .top > .brand {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    gap: 5px;
+    line-height: 1.2 !important;
+  }
+
+  .top .logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brandname {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .subbrand,
+  .clock-label {
+    display: none;
+  }
+
+  .local-clock {
+    gap: 0;
+    margin-top: 1px;
+  }
+
+  .clock {
+    padding: 1px 3px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .topright {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 1px 4px;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .topright > .page-menu {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+  }
+
+  .page-menu summary {
+    min-height: 28px !important;
+    gap: 3px;
+    padding: 3px 5px;
+  }
+
+  .page-menu-kicker {
+    display: none;
+  }
+
+  .page-menu summary strong {
+    max-width: 88px;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+  }
+
+  .topright > .noaa-radio-widget {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    width: 100%;
+    min-width: 0;
+    padding: 2px;
+  }
+
+  .noaa-radio-copy {
+    display: none;
+  }
+
+  .noaa-radio-station,
+  .noaa-radio-note,
+  .noaa-radio-playback,
+  .noaa-radio-disclaimer,
+  .noaa-radio-details {
+    display: none;
+  }
+
+  .noaa-radio-actions {
+    grid-column: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .noaa-radio-button {
+    min-height: 23px;
+    padding: 2px 4px;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .topright > .top-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .top-mini {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 26px;
+    padding: 1px 4px;
+  }
+
+  .top-mini-label {
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.1;
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .top-mini strong {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+
+  .top-mini-detail,
+  .top-alert-head small {
+    display: none;
+  }
+
+  .top-mini-meter {
+    height: 2px;
+    margin-top: 1px;
+  }
+
+  .tour-main .image-frame {
+    display: grid;
+    place-items: center;
+  }
+
+  .tour-image {
+    object-position: center center;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .noaa-radio-button {
+    min-height: 22px;
+  }
+
+}
+
+@media (max-width: 640px) and (min-height: 820px) {
+  .subbrand {
+    display: none;
+  }
+
+  .clock-label {
+    display: block;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .local-clock {
+    gap: 1px;
+  }
+
+  .noaa-radio-note {
+    display: none;
+  }
+
+  .top-mini {
+    min-height: 36px;
+  }
+
+  .top-mini-detail {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1.1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .top-alert-head small {
+    display: inline;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+}
